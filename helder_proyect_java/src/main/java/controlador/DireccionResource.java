@@ -54,6 +54,21 @@ public class DireccionResource {
             return Response.status(500).entity("{\"error\": \"Error al obtener la dirección\"}").build();
         }
     }
+     @GET
+    @Path("/usuario/{id}")
+    public Response obtenerPorUsuario(@PathParam("id") int id) {
+        try {
+            Direccion d = dao.buscarPorId_usuario(id);                        // Busca la dirección por ID
+            if (d != null) {
+                return Response.ok(d).build();                        // Si la encuentra, la devuelve
+            } else {
+                return Response.status(404).entity("{\"error\": \"Dirección no encontrada\"}").build();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();                                      // Imprime error si algo falla
+            return Response.status(500).entity("{\"error\": \"Error al obtener la dirección\"}").build();
+        }
+    }
 
     /**
      * Método para registrar una nueva dirección.

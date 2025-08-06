@@ -76,6 +76,32 @@ public class DireccionDAO {
 
         return d; // Retornamos la dirección encontrada (o null si no se encontró)
     }
+    public Direccion buscarPorId_usuario(int id) {
+        Direccion d = null;
+
+        try (Connection conn = Conexion.getConexion(); // Abrimos la conexión
+             PreparedStatement ps = conn.prepareStatement("SELECT * FROM direcciones WHERE id_usuario = ?")) {
+
+            ps.setInt(1, id); // Asignamos el valor del parámetro al query
+            ResultSet rs = ps.executeQuery(); // Ejecutamos la consulta
+
+            if (rs.next()) { // Si se encuentra un resultado
+                d = new Direccion(); // Creamos el objeto
+                d.setId_direccion(rs.getInt("id_direccion"));
+                d.setId_usuario(rs.getInt("id_usuario"));
+                d.setDireccion(rs.getString("direccion"));
+                d.setCiudad(rs.getString("ciudad"));
+                d.setDepartamento(rs.getString("departamento"));
+                d.setCodigo_postal(rs.getString("codigo_postal"));
+                d.setObservaciones(rs.getString("observaciones"));
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace(); // Mostramos error si ocurre
+        }
+
+        return d; // Retornamos la dirección encontrada (o null si no se encontró)
+    }
 
     /**
      * Método para insertar una nueva dirección en la base de datos.

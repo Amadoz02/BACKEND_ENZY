@@ -1,0 +1,237 @@
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET NAMES utf8 */;
+/*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+CREATE DATABASE IF NOT EXISTS `urban_pros` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+USE `urban_pros`;
+
+CREATE TABLE IF NOT EXISTS `carritos` (
+  `id_carrito` int NOT NULL AUTO_INCREMENT,
+  `id_cliente` int DEFAULT NULL,
+  `estado` enum('Activo','Cerrado') DEFAULT 'Activo',
+  `fecha_creacion` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_carrito`),
+  UNIQUE KEY `id_cliente` (`id_cliente`),
+  CONSTRAINT `carritos_ibfk_1` FOREIGN KEY (`id_cliente`) REFERENCES `usuarios` (`id_usuario`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO `carritos` (`id_carrito`, `id_cliente`, `estado`, `fecha_creacion`) VALUES
+	(1, 6, 'Activo', '2025-08-02 00:29:40');
+
+CREATE TABLE IF NOT EXISTS `categorias` (
+  `id_categoria` int NOT NULL AUTO_INCREMENT,
+  `nombre` varchar(50) NOT NULL,
+  `estado` enum('Activo','Inactivo') DEFAULT 'Activo',
+  PRIMARY KEY (`id_categoria`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO `categorias` (`id_categoria`, `nombre`, `estado`) VALUES
+	(1, 'Camisetas', 'Activo'),
+	(2, 'Pantalones', 'Activo'),
+	(3, 'Zapatos', 'Activo'),
+	(4, 'Accesorios', 'Activo'),
+	(5, 'Sudaderas', 'Activo');
+
+CREATE TABLE IF NOT EXISTS `detalles_carrito` (
+  `id_detalle` int NOT NULL AUTO_INCREMENT,
+  `id_carrito` int NOT NULL,
+  `id_producto` int NOT NULL,
+  `cantidad` int DEFAULT '1',
+  `subtotal` decimal(10,2) NOT NULL,
+  PRIMARY KEY (`id_detalle`),
+  KEY `detalles_carrito_ibfk_1` (`id_carrito`),
+  KEY `detalles_carrito_ibfk_2` (`id_producto`),
+  CONSTRAINT `detalles_carrito_ibfk_1` FOREIGN KEY (`id_carrito`) REFERENCES `carritos` (`id_carrito`),
+  CONSTRAINT `detalles_carrito_ibfk_2` FOREIGN KEY (`id_producto`) REFERENCES `productos` (`id_producto`)
+) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO `detalles_carrito` (`id_detalle`, `id_carrito`, `id_producto`, `cantidad`, `subtotal`) VALUES
+	(16, 1, 1, 3, 59997.00),
+	(23, 1, 2, 2, 99800.00),
+	(24, 1, 3, 5, 339500.00),
+	(25, 1, 4, 1, 24999.00);
+
+CREATE TABLE IF NOT EXISTS `direcciones` (
+  `id_direccion` int NOT NULL AUTO_INCREMENT,
+  `id_usuario` int DEFAULT NULL,
+  `direccion` varchar(200) DEFAULT NULL,
+  `ciudad` varchar(100) DEFAULT NULL,
+  `departamento` varchar(100) DEFAULT NULL,
+  `codigo_postal` varchar(20) DEFAULT NULL,
+  `observaciones` text,
+  PRIMARY KEY (`id_direccion`),
+  KEY `direcciones_ibfk_1` (`id_usuario`),
+  CONSTRAINT `direcciones_ibfk_1` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id_usuario`)
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO `direcciones` (`id_direccion`, `id_usuario`, `direccion`, `ciudad`, `departamento`, `codigo_postal`, `observaciones`) VALUES
+	(1, 1, 'Av. Principal 123, Edif. Centro, Piso 5', 'Bogotá', 'Cundinamarca', '110111', 'Oficina principal'),
+	(2, 2, 'Carrera 45 #26-85', 'Medellín', 'Antioquia', '050012', 'Casa cerca del centro comercial'),
+	(3, 3, 'Calle 72 #11-45', 'Bogotá', 'Cundinamarca', '110221', 'Apartamento 302'),
+	(4, 3, 'Diagonal 25 #34-10', 'Cali', 'Valle del Cauca', '760045', 'Casa familiar'),
+	(5, 4, 'Avenida Circunvalar 12-34', 'Barranquilla', 'Atlántico', '080020', 'Edificio Torre Azul, apto 601'),
+	(6, 5, 'Carrera 10 #35-28', 'Cartagena', 'Bolívar', '130001', 'Segunda puerta a la derecha'),
+	(7, 6, 'calle 7 #22-22', 'bucaramanga', 'santander', '213213', 'ninguna');
+
+CREATE TABLE IF NOT EXISTS `favoritos` (
+  `id_usuario` int NOT NULL,
+  `id_producto` int NOT NULL,
+  `fecha_agregado` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_usuario`,`id_producto`),
+  KEY `favoritos_ibfk_2` (`id_producto`),
+  CONSTRAINT `favoritos_ibfk_1` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id_usuario`),
+  CONSTRAINT `favoritos_ibfk_2` FOREIGN KEY (`id_producto`) REFERENCES `productos` (`id_producto`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO `favoritos` (`id_usuario`, `id_producto`, `fecha_agregado`) VALUES
+	(1, 3, '2025-07-29 01:06:40'),
+	(1, 4, '2025-07-29 01:06:42'),
+	(3, 1, '2025-07-29 21:21:43'),
+	(3, 2, '2025-07-29 21:21:44'),
+	(3, 4, '2025-07-29 14:54:44'),
+	(3, 8, '2025-07-29 21:19:53'),
+	(6, 5, '2025-08-04 17:22:23'),
+	(6, 6, '2025-07-30 14:42:04'),
+	(6, 8, '2025-07-30 14:42:02');
+
+CREATE TABLE IF NOT EXISTS `generos` (
+  `id_genero` int NOT NULL AUTO_INCREMENT,
+  `tipo_genero` enum('Male','Female','Unisex') NOT NULL,
+  PRIMARY KEY (`id_genero`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO `generos` (`id_genero`, `tipo_genero`) VALUES
+	(1, 'Male'),
+	(2, 'Female'),
+	(3, 'Unisex');
+
+CREATE TABLE IF NOT EXISTS `imagenes` (
+  `id_imagen` int NOT NULL AUTO_INCREMENT,
+  `id_producto` int NOT NULL,
+  `url_imagen` varchar(255) NOT NULL,
+  `descripcion` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id_imagen`),
+  KEY `imagenes_ibfk_1` (`id_producto`),
+  CONSTRAINT `imagenes_ibfk_1` FOREIGN KEY (`id_producto`) REFERENCES `productos` (`id_producto`) ON DELETE CASCADE
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO `imagenes` (`id_imagen`, `id_producto`, `url_imagen`, `descripcion`) VALUES
+	(1, 1, 'http://localhost:8080/helder/imagenes/c578a21c-e909-49fe-bb63-67dd31b661be_chica-de-tiro-medio-posando-en-skate.jpg', 'imagen de producto 1'),
+	(2, 1, 'http://localhost:8080/helder/imagenes/7f4d3522-34f5-462d-9fe2-d5656d646efd_omid-bonyadian-gn8nP2Tptu0-unsplash.jpg', 'imagen de producto 1'),
+	(3, 2, 'http://localhost:8080/helder/imagenes/6a7ba0f8-23b9-484a-acac-389f73942a01_omid-bonyadian-gn8nP2Tptu0-unsplash.jpg', 'imagen de producto 2'),
+	(4, 3, 'http://localhost:8080/helder/imagenes/2c259d59-3b4d-49c3-85e8-06aa12681ef9_james-feaver-jz97b3yOKDk-unsplash.jpg', 'imagen de producto 3'),
+	(5, 4, 'http://localhost:8080/helder/imagenes/31beeab9-25b7-41d8-bd6a-3a2bb7fa731b_keiron-crasktellanos-Qq7_88dh24g-unsplash.jpg', 'imagen de producto 4'),
+	(6, 5, 'http://localhost:8080/helder/imagenes/783a108f-a800-44fa-8a3f-29ff14fa0749_chaqueta-2.jpg', 'imagen de producto 5'),
+	(7, 6, 'http://localhost:8080/helder/imagenes/ef4d84c7-4ce7-41d8-a32d-1a74dad77929_urban2.jpg', 'imagen de producto 6'),
+	(8, 7, 'http://localhost:8080/helder/imagenes/2d4806b9-459a-4198-b35f-9cce43193da5_persona-de-la-generacion-z-explorando-la-moda-y-la-belleza-absurdas.jpg', '7'),
+	(9, 8, 'http://localhost:8080/helder/imagenes/d1a8ef29-f6db-4c0e-bc07-163d72267232_laura-oliveira-bFH4z4bqJ_w-unsplash.jpg', '8');
+
+CREATE TABLE IF NOT EXISTS `metodos_pago` (
+  `id_metodo` int NOT NULL AUTO_INCREMENT,
+  `nombre` varchar(50) NOT NULL,
+  PRIMARY KEY (`id_metodo`)
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO `metodos_pago` (`id_metodo`, `nombre`) VALUES
+	(1, 'Tarjeta de crédito'),
+	(2, 'PayPal'),
+	(3, 'Transferencia bancaria'),
+	(4, 'Efectivo al recibir');
+
+CREATE TABLE IF NOT EXISTS `productos` (
+  `id_producto` int NOT NULL AUTO_INCREMENT,
+  `nombre` varchar(100) NOT NULL,
+  `precio` decimal(10,2) NOT NULL,
+  `stock` int DEFAULT '1',
+  `descripcion` text,
+  `id_talla` int DEFAULT NULL,
+  `id_categoria` int DEFAULT NULL,
+  `id_genero` int DEFAULT NULL,
+  `estado` enum('Activo','Inactivo') DEFAULT 'Activo',
+  PRIMARY KEY (`id_producto`),
+  KEY `productos_ibfk_1` (`id_talla`),
+  KEY `productos_ibfk_2` (`id_categoria`),
+  KEY `productos_ibfk_3` (`id_genero`),
+  CONSTRAINT `productos_ibfk_1` FOREIGN KEY (`id_talla`) REFERENCES `tallas` (`id_talla`) ON DELETE SET NULL,
+  CONSTRAINT `productos_ibfk_2` FOREIGN KEY (`id_categoria`) REFERENCES `categorias` (`id_categoria`) ON DELETE SET NULL,
+  CONSTRAINT `productos_ibfk_3` FOREIGN KEY (`id_genero`) REFERENCES `generos` (`id_genero`) ON DELETE SET NULL
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO `productos` (`id_producto`, `nombre`, `precio`, `stock`, `descripcion`, `id_talla`, `id_categoria`, `id_genero`, `estado`) VALUES
+	(1, 'Camiseta básica blanca', 19999.00, 100, 'Camiseta de algodón 100% color blanco', 2, 1, 3, 'Activo'),
+	(2, 'Jeans ajustados negros', 49900.00, 50, 'Pantalón jeans ajustado color negro', 3, 2, 2, 'Activo'),
+	(3, 'Zapatillas deportivas', 67900.00, 30, 'Zapatillas deportivas para running', 3, 3, 1, 'Activo'),
+	(4, 'Gorra plana negra', 24999.00, 75, 'Gorra estilo plano color negro', 1, 1, 3, 'Activo'),
+	(5, 'Sudadera con capucha', 59999.00, 40, 'Sudadera con capucha y bolsillo canguro', 2, 5, 3, 'Activo'),
+	(6, 'Reloj deportivo', 89999.00, 20, 'Reloj resistente al agua con podómetro', 1, 3, 3, 'Activo'),
+	(7, 'Camisa formal azul', 30000.00, 60, 'Camisa de vestir color azul marino', 2, 1, 1, 'Activo'),
+	(8, 'Falda plisada negra', 34000.00, 45, 'Falda plisada color negro', 1, 2, 2, 'Activo');
+
+CREATE TABLE IF NOT EXISTS `roles` (
+  `id_rol` int NOT NULL AUTO_INCREMENT,
+  `nombre_rol` varchar(25) NOT NULL,
+  PRIMARY KEY (`id_rol`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO `roles` (`id_rol`, `nombre_rol`) VALUES
+	(1, 'Super-Admin'),
+	(2, 'Admin'),
+	(3, 'Cliente');
+
+CREATE TABLE IF NOT EXISTS `tallas` (
+  `id_talla` int NOT NULL AUTO_INCREMENT,
+  `talla` char(1) DEFAULT NULL,
+  PRIMARY KEY (`id_talla`)
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO `tallas` (`id_talla`, `talla`) VALUES
+	(1, 'S'),
+	(2, 'M'),
+	(3, 'L');
+
+CREATE TABLE IF NOT EXISTS `usuarios` (
+  `id_usuario` int NOT NULL AUTO_INCREMENT,
+  `nombre` varchar(50) NOT NULL,
+  `correo` varchar(100) NOT NULL,
+  `contrasena` varchar(100) NOT NULL,
+  `id_rol` int DEFAULT NULL,
+  `estado` enum('Activo','Inactivo') NOT NULL DEFAULT 'Activo',
+  PRIMARY KEY (`id_usuario`),
+  UNIQUE KEY `correo` (`correo`),
+  KEY `fk_usuarios_roles` (`id_rol`),
+  CONSTRAINT `fk_usuarios_roles` FOREIGN KEY (`id_rol`) REFERENCES `roles` (`id_rol`) ON DELETE SET NULL
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+INSERT INTO `usuarios` (`id_usuario`, `nombre`, `correo`, `contrasena`, `id_rol`, `estado`) VALUES
+	(1, 'Carlos Mendoza', 'superadmin@urbanpro.com', 'hola', 1, 'Activo'),
+	(2, 'María González', 'admin@urbanpro.com', 'hola', 2, 'Activo'),
+	(3, 'Juan Pérez', 'cliente1@urbanpro.com', 'hola', 3, 'Activo'),
+	(4, 'Ana López', 'cliente2@urbanpro.com', 'hola', 3, 'Activo'),
+	(5, 'Pedro Ramírez', 'cliente3@urbanpro.com', 'hola', 3, 'Activo'),
+	(6, 'helder felipe amado villareal', 'f_afanador@hotmail.com', 'c441a26a30ddf4dfe2131b56a14306132a2a19701daee19dbb19ca380edbeef3', 3, 'Activo');
+
+CREATE TABLE IF NOT EXISTS `ventas` (
+  `id_venta` int NOT NULL AUTO_INCREMENT,
+  `id_carrito` int NOT NULL,
+  `fecha` datetime NOT NULL DEFAULT (now()),
+  `total` decimal(10,2) NOT NULL,
+  `id_metodo` int NOT NULL,
+  `estado` enum('Exitosa','Denegada') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'Exitosa',
+  PRIMARY KEY (`id_venta`),
+  KEY `ventas_ibfk_1` (`id_metodo`),
+  KEY `ventas_ibfk_2` (`id_carrito`),
+  CONSTRAINT `ventas_ibfk_1` FOREIGN KEY (`id_metodo`) REFERENCES `metodos_pago` (`id_metodo`),
+  CONSTRAINT `ventas_ibfk_2` FOREIGN KEY (`id_carrito`) REFERENCES `carritos` (`id_carrito`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+
+/*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
+/*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
+/*!40014 SET FOREIGN_KEY_CHECKS=IFNULL(@OLD_FOREIGN_KEY_CHECKS, 1) */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40111 SET SQL_NOTES=IFNULL(@OLD_SQL_NOTES, 1) */;
